@@ -10,15 +10,15 @@ export default function TermsOfService() {
           <h2 className="text-2xl font-semibold text-[#0B1E30] mb-4">1. Agreement to Terms</h2>
           <p>
             These Terms of Service constitute a legally binding agreement made between you, whether personally or on behalf 
-            of an entity ("you") and FrozenIgfMart ("Company", "we", "us", or "our"), concerning your access to and use of 
-            the FrozenIgfMart B2B platform.
+            of an entity ("you") and FrozenIQFMart ("Company", "we", "us", or "our"), concerning your access to and use of 
+            the FrozenIQFMart B2B platform.
           </p>
         </section>
 
         <section>
           <h2 className="text-2xl font-semibold text-[#0B1E30] mb-4">2. Platform Usage</h2>
           <p>
-            FrozenIgfMart is a B2B marketplace facilitating the trade of frozen food products. We act as an intermediary 
+            FrozenIQFMart is a B2B marketplace facilitating the trade of frozen food products. We act as an intermediary 
             connecting buyers and verified suppliers. We do not take ownership of the goods traded and are not a party to 
             the actual transaction between buyers and sellers, unless explicitly stated otherwise in our Trade Desk terms.
           </p>

@@ -5,7 +5,7 @@ export default function AboutUs() {
     <div className="flex-1 flex flex-col">
       {/* Hero Section */}
       <section className="bg-[#0B1E30] text-white py-20 px-4 text-center">
-        <h1 className="text-4xl md:text-5xl font-bold mb-4">About FrozenIgfMart</h1>
+        <h1 className="text-4xl md:text-5xl font-bold mb-4">About FrozenIQFMart</h1>
         <p className="text-lg md:text-xl text-[#a0aec0] max-w-2xl mx-auto">
           The global frozen food industry's B2B trade platform. Connecting buyers and verified suppliers since 2000.
         </p>
@@ -17,13 +17,13 @@ export default function AboutUs() {
           <div>
             <h2 className="text-3xl font-bold text-[#0B1E30] mb-6">Our Story</h2>
             <p className="text-slate-700 leading-relaxed mb-4">
-              Since our inception in 2000, FrozenIgfMart has been at the forefront of the global B2B frozen food trade. 
+              Since our inception in 2000, FrozenIQFMart has been at the forefront of the global B2B frozen food trade. 
               We recognized the complexities and challenges businesses face when sourcing high-quality frozen products across borders. 
               Our mission was simple: to create a secure, efficient, and transparent platform that bridges the gap between verified 
               suppliers and serious buyers worldwide.
             </p>
             <p className="text-slate-700 leading-relaxed mb-6">
-              Today, FrozenIgfMart stands as the premier destination for the frozen food industry, facilitating thousands of 
+              Today, FrozenIQFMart stands as the premier destination for the frozen food industry, facilitating thousands of 
               transactions and fostering long-term business relationships built on trust and reliability.
             </p>
             <div className="flex gap-4">

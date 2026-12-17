@@ -5,7 +5,7 @@ export default function Contact() {
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-[#0B1E30] mb-4">Contact Us</h1>
           <p className="text-slate-600">
-            Have questions about FrozenIgfMart? Our team is here to help.
+            Have questions about FrozenIQFMart? Our team is here to help.
           </p>
         </div>
 

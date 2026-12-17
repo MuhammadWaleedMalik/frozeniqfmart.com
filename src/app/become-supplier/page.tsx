@@ -6,14 +6,14 @@ export default function BecomeSupplier() {
       <section className="bg-[#0B1E30] text-white py-20 px-4 text-center">
         <h1 className="text-4xl md:text-5xl font-bold mb-4">Grow Your Business Globally</h1>
         <p className="text-lg md:text-xl text-[#a0aec0] max-w-2xl mx-auto">
-          Join FrozenIgfMart's network of verified suppliers and connect with serious buyers across 150+ countries.
+          Join FrozenIQFMart's network of verified suppliers and connect with serious buyers across 150+ countries.
         </p>
       </section>
 
       <section className="container mx-auto px-4 py-16 max-w-5xl">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div>
-            <h2 className="text-3xl font-bold text-[#0B1E30] mb-6">Why Sell on FrozenIgfMart?</h2>
+            <h2 className="text-3xl font-bold text-[#0B1E30] mb-6">Why Sell on FrozenIQFMart?</h2>
             
             <div className="space-y-6">
               <div>

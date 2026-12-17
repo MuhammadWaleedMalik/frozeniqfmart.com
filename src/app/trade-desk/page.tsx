@@ -15,7 +15,7 @@ export default function TradeDesk() {
           <div className="bg-white p-8 rounded-xl shadow-md border border-slate-100">
             <h2 className="text-2xl font-bold text-[#0B1E30] mb-4">What is the Trade Desk?</h2>
             <p className="text-slate-600 leading-relaxed">
-              The FrozenIgfMart Trade Desk is an exclusive service designed for enterprise buyers and high-volume suppliers. 
+              The FrozenIQFMart Trade Desk is an exclusive service designed for enterprise buyers and high-volume suppliers. 
               Our experienced brokers act as intermediaries to facilitate complex negotiations, secure payment terms, and 
               ensure smooth end-to-end logistics for international frozen food shipments.
             </p>

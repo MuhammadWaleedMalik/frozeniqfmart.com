@@ -9,7 +9,7 @@ export default function DataProtection() {
         <section>
           <h2 className="text-2xl font-semibold text-[#0B1E30] mb-4">Our Commitment to Security</h2>
           <p>
-            At FrozenIgfMart, data protection is fundamentally important to us. We have implemented technical and 
+            At FrozenIQFMart, data protection is fundamentally important to us. We have implemented technical and 
             organizational measures designed to secure your personal information from accidental loss and from unauthorized 
             access, use, alteration, and disclosure.
           </p>

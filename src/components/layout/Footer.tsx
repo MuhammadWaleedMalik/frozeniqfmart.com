@@ -63,7 +63,7 @@ export default function Footer() {
       <div className="bg-[#081a2b] border-t border-[#1a334d] text-white py-3">
         <div className="container mx-auto px-4 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
           <p className="flex-1">
-            FrozenIgfMart uses cookies to improve your experience and comply with privacy regulations. You can accept all cookies or decline non-essential ones.
+            FrozenIQFMart uses cookies to improve your experience and comply with privacy regulations. You can accept all cookies or decline non-essential ones.
           </p>
           <div className="flex items-center gap-2">
             <button className="bg-[#00c2cb] hover:bg-[#00a4ac] text-[#0B1E30] font-medium py-2 px-4 transition-colors">

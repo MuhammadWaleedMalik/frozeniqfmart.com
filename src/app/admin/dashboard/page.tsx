@@ -203,7 +203,7 @@ export default function AdminDashboard() {
             </div>
             <div>
               <h1 className="text-white font-bold text-lg leading-none">Admin Dashboard</h1>
-              <p className="text-slate-500 text-xs mt-0.5">FrozenIgfMart Control Panel</p>
+              <p className="text-slate-500 text-xs mt-0.5">FrozenIQFMart Control Panel</p>
             </div>
           </div>
           <button
@@ -408,7 +408,7 @@ export default function AdminDashboard() {
                     onChange={(e) => setContactInfo({ ...contactInfo, companyName: e.target.value })}
                     disabled={!contactEditing}
                     className={inputClass}
-                    placeholder="FrozenIgfMart Ltd."
+                    placeholder="FrozenIQFMart Ltd."
                   />
                 </div>
                 <div>

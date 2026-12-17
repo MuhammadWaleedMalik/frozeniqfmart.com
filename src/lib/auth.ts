@@ -2,10 +2,22 @@ import { cookies } from 'next/headers';
 import crypto from 'crypto';
 import { getSession, getUserById, User } from './db';
 
-const HASH_SALT = process.env.SESSION_SECRET || 'frozenigfmart-default-salt-1234';
-
 export function hashPassword(password: string): string {
-  return crypto.createHmac('sha256', HASH_SALT).update(password).digest('hex');
+  const salt = crypto.randomBytes(16).toString('hex');
+  return salt + ':' + crypto.scryptSync(password, salt, 64).toString('hex');
+}
+
+export function passwordMatches(password: string, saved: string): boolean {
+  if (/^[0-9a-f]{32}:[0-9a-f]{128}$/.test(saved)) {
+    const [salt, digest] = saved.split(':');
+    return crypto.timingSafeEqual(crypto.scryptSync(password, salt, 64), Buffer.from(digest, 'hex'));
+  }
+  if (!/^[0-9a-f]{64}$/.test(saved)) return false;
+  const legacyKeys = [process.env.SESSION_SECRET, 'frozenigfmart-default-salt-1234'];
+  return legacyKeys.some(key => !!key && crypto.timingSafeEqual(
+    crypto.createHmac('sha256', key).update(password).digest(),
+    Buffer.from(saved, 'hex'),
+  ));
 }
 
 export async function getAuthenticatedUser(): Promise<{ user: User | null; isAdmin: boolean }> {
@@ -17,12 +29,8 @@ export async function getAuthenticatedUser(): Promise<{ user: User | null; isAdm
     }
 
     // Admin session ID mock check or database session check
-    const session = getSession(sessionId);
+    const session = (await getSession(sessionId));
     if (!session) {
-      // Check if it's the direct admin session ID
-      if (sessionId.startsWith('admin-session-')) {
-        return { user: null, isAdmin: true };
-      }
       return { user: null, isAdmin: false };
     }
 
@@ -30,7 +38,7 @@ export async function getAuthenticatedUser(): Promise<{ user: User | null; isAdm
       return { user: null, isAdmin: true };
     }
 
-    const user = getUserById(session.userId);
+    const user = (await getUserById(session.userId));
     if (!user) {
       return { user: null, isAdmin: false };
     }

@@ -20,13 +20,13 @@ export async function POST(
       return NextResponse.json({ error: 'Invalid user ID or action' }, { status: 400 });
     }
 
-    const user = getUserById(id);
+    const user = (await getUserById(id));
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
     const status = action === 'seize' ? 'seized' : 'active';
-    const updatedUser = updateUser(id, { packageStatus: status });
+    const updatedUser = (await updateUser(id, { packageStatus: status }));
 
     if (!updatedUser) {
       return NextResponse.json({ error: 'Failed to update user package' }, { status: 500 });

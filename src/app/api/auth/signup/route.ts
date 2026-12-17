@@ -18,18 +18,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'This email is reserved for Admin' }, { status: 400 });
     }
 
-    if (getUserByEmail(emailLower)) {
+    if ((await getUserByEmail(emailLower))) {
       return NextResponse.json({ error: 'Email already registered' }, { status: 400 });
     }
 
-    if (getUserByName(name)) {
+    if ((await getUserByName(name))) {
       return NextResponse.json({ error: 'Username already taken' }, { status: 400 });
     }
 
     const passwordHash = hashPassword(password);
     const parsedAge = parseInt(age, 10) || 0;
 
-    const user = createUser({
+    const user = (await createUser({
       name,
       email: emailLower,
       passwordHash,
@@ -37,9 +37,9 @@ export async function POST(request: Request) {
       description: description || '',
       experience: experience || '',
       age: parsedAge,
-    });
+    }));
 
-    const session = createSession(user.id);
+    const session = (await createSession(user.id));
 
     const cookieStore = await cookies();
     cookieStore.set('sessionId', session.id, {

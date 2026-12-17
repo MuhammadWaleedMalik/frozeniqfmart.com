@@ -20,11 +20,11 @@ export default function Contact() {
               </div>
               <div>
                 <h4 className="text-lg font-bold text-[#0B1E30]">General Inquiries</h4>
-                <p className="text-slate-600">info@frozenigfmart.com</p>
+                <p className="text-slate-600">frozeniqfmart@info.com</p>
               </div>
               <div>
                 <h4 className="text-lg font-bold text-[#0B1E30]">Support</h4>
-                <p className="text-slate-600">support@frozenigfmart.com<br/>+1 (555) 123-4567</p>
+                <p className="text-slate-600">frozeniqfmart@info.com<br/>12345678</p>
               </div>
             </div>
           </div>

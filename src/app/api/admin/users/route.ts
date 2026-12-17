@@ -10,7 +10,7 @@ export async function GET() {
       return NextResponse.json({ error: 'Forbidden. Admin privileges required.' }, { status: 403 });
     }
 
-    const db = readDB();
+    const db = (await readDB());
     // Return users without password hashes
     const safeUsers = db.users.map(({ passwordHash, ...user }) => user);
     
@@ -36,7 +36,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'User ID is required' }, { status: 400 });
     }
 
-    const deleted = deleteUser(id);
+    const deleted = (await deleteUser(id));
     if (!deleted) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }

@@ -7,7 +7,7 @@ export async function POST() {
     const cookieStore = await cookies();
     const sessionId = cookieStore.get('sessionId')?.value;
     if (sessionId) {
-      deleteSession(sessionId);
+      (await deleteSession(sessionId));
     }
     
     // Clear cookie

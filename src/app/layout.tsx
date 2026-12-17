@@ -17,7 +17,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FrozenIgfMart - Global B2B Trade Platform",
+  icons: {"icon":"/frozeniqfmart.ico"},
+
+  title: "frozeniqfmart",
   description: "The global frozen food industry's B2B trade platform. Connecting buyers and verified suppliers since 2000.",
 };
 

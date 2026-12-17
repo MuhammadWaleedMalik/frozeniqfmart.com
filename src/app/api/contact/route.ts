@@ -4,7 +4,7 @@ import { getAuthenticatedUser } from '@/lib/auth';
 
 export async function GET() {
   try {
-    const contact = getContactInfo();
+    const contact = (await getContactInfo());
     return NextResponse.json({ success: true, contact });
   } catch (error) {
     console.error('Get contact error:', error);
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'All fields are required.' }, { status: 400 });
     }
 
-    const updated = updateContactInfo({ email, phone, address, companyName });
+    const updated = (await updateContactInfo({ email, phone, address, companyName }));
     return NextResponse.json({ success: true, contact: updated, message: 'Contact info updated successfully!' });
   } catch (error) {
     console.error('Update contact error:', error);

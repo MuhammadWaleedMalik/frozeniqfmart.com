@@ -1,9 +1,12 @@
+import { MongoClient } from 'mongodb';
+import { randomBytes } from 'node:crypto';
 import fs from 'fs';
 import path from 'path';
 
 const dbPath = path.join(process.cwd(), 'src/data/db.json');
 
 export interface User {
+  demoCheckout?: boolean;
   id: string;
   name: string;
   email: string;
@@ -41,73 +44,85 @@ export interface DBStructure {
   contactInfo: ContactInfo;
 }
 
-// Ensure database file exists
-function ensureDB() {
-  if (!fs.existsSync(dbPath)) {
-    const parentDir = path.dirname(dbPath);
-    if (!fs.existsSync(parentDir)) {
-      fs.mkdirSync(parentDir, { recursive: true });
+type StoredDatabase = {_id: string; version: number; data: DBStructure};
+const revisions = new WeakMap<DBStructure, number>();
+let mongo: Promise<MongoClient> | undefined;
+
+async function records() {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error('MONGODB_URI is required.');
+  mongo ??= new MongoClient(uri).connect().catch(error => { mongo = undefined; throw error; });
+  return (await mongo).db().collection<StoredDatabase>('application_state');
+}
+
+function cleanData(data: DBStructure): DBStructure {
+  const cleaned = JSON.parse(JSON.stringify(data, (key, value) =>
+    /^(cardDetails|cardInfo|cardCredentials|cardNumber|cardholder|cardholderName|nameOnCard|cardExpiry|cardCvc|cvv|cvc)$/i.test(key) ? undefined : value,
+  )) as DBStructure;
+  const fields = cleaned.contactInfo as unknown as Record<string, unknown>;
+  if (fields) {
+    for (const key of Object.keys(fields)) {
+      if (key.toLowerCase().endsWith('email')) fields[key] = "frozeniqfmart@info.com";
+      if (key.toLowerCase().includes('phone')) fields[key] = '12345678';
+      if (key === 'companyName') fields[key] = "frozeniqfmart.com";
     }
-    const defaultData: DBStructure = {
-      users: [],
-      sessions: [],
-      contactInfo: {
-        email: 'info@frozenigfmart.com',
-        phone: '+1 (555) 123-4567',
-        address: '123 Global Trade Blvd, Suite 400, Business District, NY 10001, United States',
-        companyName: 'FrozenIgfMart Ltd.'
-      }
-    };
-    fs.writeFileSync(dbPath, JSON.stringify(defaultData, null, 2), 'utf-8');
   }
+  return cleaned;
 }
 
-export function readDB(): DBStructure {
-  ensureDB();
+async function firstState(): Promise<DBStructure> {
+  const defaults: DBStructure = {users: [], sessions: [], contactInfo: {email: 'frozeniqfmart@info.com', phone: '12345678', address: '', companyName: 'frozeniqfmart.com'}};
   try {
-    const content = fs.readFileSync(dbPath, 'utf-8');
-    return JSON.parse(content);
+    const source = await fs.promises.readFile(dbPath, 'utf8');
+    const restored = JSON.parse(source) as Partial<DBStructure>;
+    return cleanData({...defaults, ...restored});
   } catch (error) {
-    console.error('Error reading database:', error);
-    return {
-      users: [],
-      sessions: [],
-      contactInfo: {
-        email: 'info@frozenigfmart.com',
-        phone: '+1 (555) 123-4567',
-        address: '123 Global Trade Blvd, Suite 400, Business District, NY 10001, United States',
-        companyName: 'FrozenIgfMart Ltd.'
-      }
-    };
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    return cleanData(defaults);
   }
 }
 
-export function writeDB(data: DBStructure): void {
-  ensureDB();
-  try {
-    fs.writeFileSync(dbPath, JSON.stringify(data, null, 2), 'utf-8');
-  } catch (error) {
-    console.error('Error writing to database:', error);
+export async function readDB(): Promise<DBStructure> {
+  const collection = await records();
+  let current = await collection.findOne({_id: 'site'});
+  if (!current) {
+    const data = await firstState();
+    await collection.updateOne({_id: 'site'}, {$setOnInsert: {version: 0, data}}, {upsert: true});
+    current = await collection.findOne({_id: 'site'});
   }
+  if (!current) throw new Error('Database initialization failed.');
+  const data = cleanData(current.data);
+  revisions.set(data, current.version);
+  return data;
 }
 
-export function getUserByEmail(email: string): User | undefined {
-  const db = readDB();
+export async function writeDB(data: DBStructure): Promise<void> {
+  const version = revisions.get(data);
+  if (version === undefined) throw new Error('A fresh database snapshot is required.');
+  const saved = await (await records()).updateOne({_id: 'site', version}, {$set: {data: cleanData(data)}, $inc: {version: 1}});
+  if (!saved.matchedCount) throw new Error('The account data changed. Retry the request.');
+  revisions.set(data, version + 1);
+}
+export async function getUserByEmail(email: string): Promise<User | undefined> {
+  const db = (await readDB());
   return db.users.find(u => u.email.toLowerCase() === email.toLowerCase());
 }
 
-export function getUserByName(name: string): User | undefined {
-  const db = readDB();
+export async function getUserByName(name: string): Promise<User | undefined> {
+  const db = (await readDB());
   return db.users.find(u => u.name.toLowerCase() === name.toLowerCase());
 }
 
-export function getUserById(id: string): User | undefined {
-  const db = readDB();
+export async function getUserById(id: string): Promise<User | undefined> {
+  const db = (await readDB());
   return db.users.find(u => u.id === id);
 }
 
-export function createUser(user: Omit<User, 'id' | 'package' | 'packageStatus' | 'cardDetails'>): User {
-  const db = readDB();
+export async function createUser(user: Omit<User, 'id' | 'package' | 'packageStatus' | 'cardDetails'>): Promise<User> {
+  const db = (await readDB());
+  if (db.users.some(existing => existing.email.toLowerCase() === user.email.toLowerCase() || existing.name.toLowerCase() === user.name.toLowerCase())) {
+    throw new Error("This account already exists.");
+  }
   const newUser: User = {
     ...user,
     id: Math.random().toString(36).substring(2, 11),
@@ -116,12 +131,12 @@ export function createUser(user: Omit<User, 'id' | 'package' | 'packageStatus' |
     cardDetails: null
   };
   db.users.push(newUser);
-  writeDB(db);
+  (await writeDB(db));
   return newUser;
 }
 
-export function updateUser(id: string, updates: Partial<Omit<User, 'id'>>): User | undefined {
-  const db = readDB();
+export async function updateUser(id: string, updates: Partial<Omit<User, 'id'>>): Promise<User | undefined> {
+  const db = (await readDB());
   const index = db.users.findIndex(u => u.id === id);
   if (index === -1) return undefined;
   
@@ -130,64 +145,64 @@ export function updateUser(id: string, updates: Partial<Omit<User, 'id'>>): User
     ...updates
   };
   db.users[index] = updatedUser;
-  writeDB(db);
+  (await writeDB(db));
   return updatedUser;
 }
 
-export function deleteUser(id: string): boolean {
-  const db = readDB();
+export async function deleteUser(id: string): Promise<boolean> {
+  const db = (await readDB());
   const initialLength = db.users.length;
   db.users = db.users.filter(u => u.id !== id);
   // Also clean up user sessions
   db.sessions = db.sessions.filter(s => s.userId !== id);
-  writeDB(db);
+  (await writeDB(db));
   return db.users.length < initialLength;
 }
 
-export function createSession(userId: string): Session {
-  const db = readDB();
+export async function createSession(userId: string): Promise<Session> {
+  const db = (await readDB());
   // Session expires in 1 day
   const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   const newSession: Session = {
-    id: Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15),
+    id: randomBytes(32).toString('base64url'),
     userId,
     expiresAt
   };
   db.sessions.push(newSession);
-  writeDB(db);
+  (await writeDB(db));
   return newSession;
 }
 
-export function getSession(id: string): Session | undefined {
-  const db = readDB();
+export async function getSession(id: string): Promise<Session | undefined> {
+  const db = (await readDB());
   const session = db.sessions.find(s => s.id === id);
   if (!session) return undefined;
   
   // Check expiry
   if (new Date(session.expiresAt) < new Date()) {
-    deleteSession(id);
+    (await deleteSession(id));
     return undefined;
   }
   return session;
 }
 
-export function deleteSession(id: string): void {
-  const db = readDB();
+export async function deleteSession(id: string): Promise<void> {
+  const db = (await readDB());
   db.sessions = db.sessions.filter(s => s.id !== id);
-  writeDB(db);
+  (await writeDB(db));
 }
 
-export function getContactInfo(): ContactInfo {
-  const db = readDB();
+export async function getContactInfo(): Promise<ContactInfo> {
+  const db = (await readDB());
   return db.contactInfo;
 }
 
-export function updateContactInfo(info: Partial<ContactInfo>): ContactInfo {
-  const db = readDB();
+export async function updateContactInfo(info: Partial<ContactInfo>): Promise<ContactInfo> {
+  const db = (await readDB());
   db.contactInfo = {
     ...db.contactInfo,
     ...info
   };
-  writeDB(db);
+  (await writeDB(db));
   return db.contactInfo;
 }

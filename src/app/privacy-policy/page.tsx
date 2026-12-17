@@ -52,7 +52,7 @@ export default function PrivacyPolicy() {
         <section>
           <h2 className="text-2xl font-semibold text-[#0B1E30] mb-4">5. Contact Us</h2>
           <p>
-            If you have questions or comments about this notice, you may email us at privacy@frozenigfmart.com.
+            If you have questions or comments about this notice, you may email us at contact@frozeniqfmart.invalid.
           </p>
         </section>
       </div>

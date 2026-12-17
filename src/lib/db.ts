@@ -62,7 +62,7 @@ function cleanData(data: DBStructure): DBStructure {
   const fields = cleaned.contactInfo as unknown as Record<string, unknown>;
   if (fields) {
     for (const key of Object.keys(fields)) {
-      if (key.toLowerCase().endsWith('email')) fields[key] = "frozeniqfmart@info.com";
+      if (key.toLowerCase().endsWith('email')) fields[key] = "contact@frozeniqfmart.invalid";
       if (key.toLowerCase().includes('phone')) fields[key] = '12345678';
       if (key === 'companyName') fields[key] = "frozeniqfmart.com";
     }
@@ -71,7 +71,7 @@ function cleanData(data: DBStructure): DBStructure {
 }
 
 async function firstState(): Promise<DBStructure> {
-  const defaults: DBStructure = {users: [], sessions: [], contactInfo: {email: 'frozeniqfmart@info.com', phone: '12345678', address: '', companyName: 'frozeniqfmart.com'}};
+  const defaults: DBStructure = {users: [], sessions: [], contactInfo: {email: 'contact@frozeniqfmart.invalid', phone: '12345678', address: '', companyName: 'frozeniqfmart.com'}};
   try {
     const source = await fs.promises.readFile(dbPath, 'utf8');
     const restored = JSON.parse(source) as Partial<DBStructure>;

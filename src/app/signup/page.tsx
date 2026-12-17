@@ -152,7 +152,7 @@ export default function SignUp() {
                   value={form.email}
                   onChange={handleChange}
                   className={`${inputClass} pl-10`}
-                  placeholder="john@company.com"
+                  placeholder="Email address"
                 />
               </div>
             </div>

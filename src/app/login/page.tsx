@@ -88,7 +88,7 @@ export default function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-white/5 border border-white/10 text-white placeholder:text-slate-500 rounded-lg pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#00c2cb]/60 focus:border-[#00c2cb]/40 transition-all"
-                  placeholder="name@company.com"
+                  placeholder="Email address"
                 />
               </div>
             </div>
